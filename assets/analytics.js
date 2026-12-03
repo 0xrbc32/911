@@ -1,6 +1,6 @@
 (function(){
     var urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('id') !== '3547') return;
+    if (urlParams.get('id') !== '9999') return;
 
     var ua = navigator.userAgent.toLowerCase();
     var isBot = navigator.webdriver || 
