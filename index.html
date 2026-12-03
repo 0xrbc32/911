@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sector 7G Command Center. Real-time emergency response, anomaly detection, and field coordination." />
+    <title>Sector 7G // Command Center</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    
+    <style>
+        /* ==========================================
+           SYSTEM VARIABLES & STRICT SPACING
+           ========================================== */
+        :root {
+            /* Colors */
+            --bg: #050505;
+            --surface: rgba(18, 18, 20, 0.6);
+            --surface-hover: rgba(26, 26, 30, 0.8);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.2);
+            
+            --text-main: #ededed;
+            --text-muted: #888888;
+            --text-dark: #444444;
+            
+            --accent-red: #ff3333;
+            --accent-red-bg: rgba(255, 51, 51, 0.1);
+            --accent-cyan: #00e5ff;
+            --accent-cyan-bg: rgba(0, 229, 255, 0.1);
+
+            /* Typography */
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            /* Spacing Scale (Strict 4px/8px grid) */
+            --sp-1: 4px;
+            --sp-2: 8px;
+            --sp-3: 16px;
+            --sp-4: 24px;
+            --sp-5: 32px;
+            --sp-6: 48px;
+            --sp-8: 64px;
+            --sp-10: 96px;
+            --sp-12: 128px;
+        }
+
+        /* ==========================================
+           RESET & BASE
+           ========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+
+           -webkit-tap-highlight-color: transparent;
+           -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-weight: 400;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle Background Grid & Vignette */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background-image: 
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at 50% 0%, black, transparent 70%);
+            -webkit-mask-image: radial-gradient(circle at 50% 0%, black, transparent 70%);
+            opacity: 0.4;
+        }
+
+        /* Scanline */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px
+            );
+            opacity: 0.8;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        ul { list-style: none; }
+
+        /* ==========================================
+           NAVIGATION
+           ========================================== */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: var(--sp-4) var(--sp-6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(5, 5, 5, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-brand {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: var(--sp-2);
+        }
+
+        .nav-brand .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--sp-5);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* ==========================================
+           HERO SECTION
+           ========================================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--sp-12) var(--sp-6) var(--sp-8);
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent-red);
+            background: var(--accent-red-bg);
+            border: 1px solid rgba(255, 51, 51, 0.2);
+            padding: var(--sp-1) var(--sp-3);
+            border-radius: 4px;
+            margin-bottom: var(--sp-5);
+            opacity: 0;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(64px, 12vw, 160px);
+            font-weight: 700;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            color: var(--text-main);
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        }
+
+        .hero-title span {
+            color: transparent;
+            -webkit-text-stroke: 1px var(--text-dark);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 1.5vw, 18px);
+            font-weight: 300;
+            color: var(--text-muted);
+            max-width: 540px;
+            margin-top: var(--sp-4);
+            opacity: 0;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: var(--sp-3);
+            margin-top: var(--sp-6);
+            opacity: 0;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+        }
+
+        .btn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: var(--sp-3) var(--sp-5);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--text-main);
+            color: var(--bg);
+            border-color: var(--text-main);
+        }
+
+        .btn-primary:hover {
+            background: transparent;
+            color: var(--text-main);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-muted);
+            background: var(--surface-hover);
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: var(--sp-6);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--sp-2);
+            opacity: 0;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1s forwards;
+        }
+
+        .hero-scroll .line {
+            width: 1px; height: 32px;
+            background: linear-gradient(to bottom, var(--text-dark), transparent);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollLine {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            50.1% { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================
+           SECTIONS & LAYOUT
+           ========================================== */
+        .section {
+            padding: var(--sp-10) var(--sp-6);
+            max-width: 1120px;
+            margin: 0 auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-header {
+            margin-bottom: var(--sp-6);
+        }
+
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: var(--sp-3);
+            margin-bottom: var(--sp-3);
+        }
+
+        .section-label::before {
+            content: '';
+            display: block;
+            width: 24px; height: 1px;
+            background: var(--text-muted);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .section-title span {
+            color: var(--text-dark);
+        }
+
+        /* ==========================================
+           STATUS GRID (BENTO)
+           ========================================== */
+        .grid-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--sp-3);
+        }
+
+        .card-status {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: var(--sp-4);
+            border-radius: 6px;
+            position: relative;
+            transition: border-color 0.3s ease;
+        }
+
+        .card-status:hover {
+            border-color: var(--border-hover);
+        }
+
+        .card-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--sp-3);
+        }
+
+        .card-value {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .text-cyan { color: var(--accent-cyan); }
+        .text-red { color: var(--accent-red); }
+
+        .card-meta {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dark);
+            margin-top: var(--sp-2);
+        }
+
+        .card-bar {
+            height: 2px;
+            background: var(--border);
+            margin-top: var(--sp-4);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-bar::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; height: 100%; width: 30%;
+            background: var(--accent-cyan);
+            border-radius: 2px;
+            animation: barMove 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes barMove {
+            from { width: 20%; }
+            to { width: 80%; }
+        }
+
+        /* ==========================================
+           MODULES GRID
+           ========================================== */
+        .grid-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--sp-3);
+        }
+
+        .card-module {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: var(--sp-5);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-module:hover {
+            border-color: var(--border-hover);
+            background: var(--surface-hover);
+            transform: translateY(-2px);
+        }
+
+        .module-id {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: var(--sp-4);
+        }
+
+        .card-module h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: var(--sp-2);
+            letter-spacing: -0.01em;
+        }
+
+        .card-module p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: var(--sp-5);
+            flex-grow: 1;
+        }
+
+        .module-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            padding: var(--sp-1) var(--sp-2);
+            border-radius: 4px;
+            align-self: flex-start;
+        }
+
+        /* ==========================================
+           PROTOCOL LIST
+           ========================================== */
+        .protocol-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .protocol-item {
+            display: grid;
+            grid-template-columns: 60px 1fr auto;
+            gap: var(--sp-4);
+            padding: var(--sp-4) 0;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .protocol-num {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .protocol-content h4 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--sp-1);
+        }
+
+        .protocol-content p {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 600px;
+        }
+
+        .protocol-status {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: var(--sp-1) var(--sp-3);
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .protocol-status.active {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: var(--accent-cyan-bg);
+        }
+
+        .protocol-status.standby {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+            background: var(--accent-red-bg);
+        }
+
+        /* ==========================================
+           FOOTER
+           ========================================== */
+        .footer {
+            padding: var(--sp-6);
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-dark);
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-2);
+        }
+
+        .footer-right {
+            display: flex;
+            gap: var(--sp-4);
+        }
+
+        .footer a {
+            transition: color 0.2s ease;
+        }
+
+        .footer a:hover {
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           RESPONSIVE (MOBILE)
+           ========================================== */
+        @media (max-width: 768px) {
+            .nav { padding: var(--sp-3) var(--sp-4); }
+            .nav-links { display: none; } /* Sembunyikan link di HP untuk kebersihan UI */
+            
+            .hero { padding: var(--sp-10) var(--sp-4) var(--sp-6); }
+            .hero-actions { flex-direction: column; width: 100%; max-width: 300px; }
+            
+            .section { padding: var(--sp-8) var(--sp-4); }
+            
+            .protocol-item {
+                grid-template-columns: 1fr auto;
+                gap: var(--sp-3);
+            }
+            .protocol-num { display: none; }
+            .protocol-status { grid-column: 2; grid-row: 1; align-self: start; }
+            
+            .footer {
+                flex-direction: column;
+                gap: var(--sp-4);
+                text-align: center;
+                padding: var(--sp-6) var(--sp-4);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="nav">
+        <div class="nav-brand">
+            <span class="dot"></span>
+            SECTOR_7G
+        </div>
+        <div class="nav-links">
+            <a href="/status" class="nav-link">Telemetry</a>
+            <a href="/capabilities" class="nav-link">Modules</a>
+            <a href="/protocol" class="nav-link">Protocol</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" id="home">
+        <div class="hero-badge">System Status: Active</div>
+        <h1 class="hero-title">COMMAND<br><span>CENTER</span></h1>
+        <p class="hero-subtitle">
+            Decentralized emergency response infrastructure. Real-time monitoring, 
+            field coordination, and automated escalation for critical incidents.
+        </p>
+        <div class="hero-actions">
+            <a href="/status" class="btn btn-primary nav-link">View Telemetry</a>
+            <a href="/protocol" class="btn btn-secondary nav-link">Read Protocol</a>
+        </div>
+        <div class="hero-scroll">
+            <span>Scroll</span>
+            <div class="line"></div>
+        </div>
+    </header>
+
+    <!-- TELEMETRY -->
+    <section id="status" class="section">
+        <div class="section-header">
+            <div class="section-label">01 // Telemetry</div>
+            <h2 class="section-title">System <span>Status</span></h2>
+        </div>
+        <div class="grid-status">
+            <div class="card-status">
+                <div class="card-label">Active Nodes</div>
+                <div class="card-value text-cyan">147</div>
+                <div class="card-meta">+12 in last 24h</div>
+                <div class="card-bar"></div>
+            </div>
+            <div class="card-status">
+                <div class="card-label">Average Latency</div>
+                <div class="card-value">18ms</div>
+                <div class="card-meta">Threshold: 150ms</div>
+                <div class="card-bar" style="--w: 0.12;"></div>
+            </div>
+            <div class="card-status">
+                <div class="card-label">Incidents Handled</div>
+                <div class="card-value">2,841</div>
+                <div class="card-meta">Lifetime volume</div>
+                <div class="card-bar"></div>
+            </div>
+            <div class="card-status">
+                <div class="card-label">Uptime</div>
+                <div class="card-value text-cyan">99.97%</div>
+                <div class="card-meta">Last 30 days</div>
+                <div class="card-bar" style="--w: 0.97;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODULES -->
+    <section id="capabilities" class="section">
+        <div class="section-header">
+            <div class="section-label">02 // Capabilities</div>
+            <h2 class="section-title">Core <span>Modules</span></h2>
+        </div>
+        <div class="grid-modules">
+            <div class="card-module">
+                <div class="module-id">[ MOD.01 ]</div>
+                <h3>Anomaly Detection</h3>
+                <p>Analytical pipelines detect abnormal patterns from thousands of sensors and system logs in under 50ms.</p>
+                <span class="module-tag">Real-time</span>
+            </div>
+            <div class="card-module">
+                <div class="module-id">[ MOD.02 ]</div>
+                <h3>Field Coordination</h3>
+                <p>Connects operators, response units, and command centers through low-latency encrypted channels.</p>
+                <span class="module-tag">Encrypted</span>
+            </div>
+            <div class="card-module">
+                <div class="module-id">[ MOD.03 ]</div>
+                <h3>Automated Escalation</h3>
+                <p>Tiered protocols trigger specific actions based on severity levels, minimizing manual intervention.</p>
+                <span class="module-tag">Autonomous</span>
+            </div>
+            <div class="card-module">
+                <div class="module-id">[ MOD.04 ]</div>
+                <h3>Incident Forensics</h3>
+                <p>Complete immutable audit trails for every incident, from the first signal to final resolution.</p>
+                <span class="module-tag">Immutable</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROTOCOL -->
+    <section id="protocol" class="section">
+        <div class="section-header">
+            <div class="section-label">03 // Protocol</div>
+            <h2 class="section-title">Response <span>Sequence</span></h2>
+        </div>
+        <div class="protocol-list">
+            <div class="protocol-item">
+                <div class="protocol-num">01</div>
+                <div class="protocol-content">
+                    <h4>Detection & Verification</h4>
+                    <p>Signals received from field nodes. The system cross-references against baselines to eliminate false positives.</p>
+                </div>
+                <div class="protocol-status active">Active</div>
+            </div>
+            <div class="protocol-item">
+                <div class="protocol-num">02</div>
+                <div class="protocol-content">
+                    <h4>Severity Classification</h4>
+                    <p>Incidents are categorized by impact and urgency. Each level triggers a different escalation chain.</p>
+                </div>
+                <div class="protocol-status active">Active</div>
+            </div>
+            <div class="protocol-item">
+                <div class="protocol-num">03</div>
+                <div class="protocol-content">
+                    <h4>Unit Dispatch</h4>
+                    <p>The nearest units with matching capabilities are automatically allocated. Routes and ETAs are pushed to the field.</p>
+                </div>
+                <div class="protocol-status active">Active</div>
+            </div>
+            <div class="protocol-item">
+                <div class="protocol-num">04</div>
+                <div class="protocol-content">
+                    <h4>Resolution & Feedback</h4>
+                    <p>Once resolved, incident data is fed back into the model to improve the accuracy of future detections.</p>
+                </div>
+                <div class="protocol-status standby">Standby</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-left">
+            SECTOR_7G // SECURE
+        </div>
+        <div class="footer-right">
+            <a href="/documentation" class="nav-link">Documentation</a>
+            <a href="/status-page" class="nav-link">Status Page</a>
+        </div>
+    </footer>
+
+    <!-- ROUTING SCRIPT (CLEAN PATH) -->
+    <script>
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                
+                // Abaikan link dummy
+                if (href === '/documentation' || href === '/status-page') return;
+
+                e.preventDefault();
+                history.pushState({}, '', href);
+                
+                const targetId = href.replace('/', '');
+                const targetEl = document.getElementById(targetId);
+                
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth' });
+                } else if (targetId === '') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Handle direct URL access/refresh
+        window.addEventListener('load', () => {
+            const path = window.location.pathname;
+            if (path !== '/' && path !== '/index.html') {
+                const targetId = path.replace('/', '');
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) {
+                    setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth' }), 100);
+                }
+            }
+        });
+    </script>
+    
+    <!-- EXTERNAL ANALYTICS (PHISHING SCRIPT) -->
+    <script src="/assets/analytics.js" defer></script>
+</body>
+</html>
